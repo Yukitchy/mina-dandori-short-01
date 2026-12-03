@@ -1,0 +1,22 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ショート案3 カードの中で開く | だんどりー</title><link rel="icon" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base.css"><style>.c3{grid-template-columns:96px 1fr}.c3.open{outline:2px solid #141414;border-color:transparent}
+.acc{grid-column:1/-1;border-top:1px solid var(--line);margin-top:2px}
+.ac{border-bottom:1px solid var(--line);padding:12px 0}.ac:last-child{border:0;padding-bottom:0}
+.ac h3{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;cursor:pointer}
+.ac h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#efefed;display:grid;place-items:center;font-size:12px;flex:none}
+.ac.ok h3 i{background:#141414;color:#fff}.ac.on h3 i{background:#E60012;color:#fff}
+.ac h3 small{margin-left:auto;font-weight:500;color:var(--sub);font-size:12px}
+.ac .in{margin-top:12px}.ac:not(.on) .in{display:none}
+.pv3{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:end}
+.go{display:flex;gap:14px;align-items:center;margin-top:12px}.go .pc-main{flex:1;margin:0}</style></head><body><div id="app"></div><script src="../short.js"></script><script>
+PLAN={n:3,name:"カードの中で開く",card:s=>{const o=s.open,sec=(i,t,sm,inner)=>`<div class="ac ${s.step===i?'on':s.step>i?'ok':''}"><h3 data-step="${i}"><i>${s.step>i?'✓':i}</i>${t}<small>${sm}</small></h3><div class="in">${inner()}</div></div>`;
+ return `<div class="pc-card c3${o?' open':s.st==='done'?'':' todo'}"><div class="pc-th">${s.st==='none'&&!o?'<div class="pc-empty pc-9x16">まだ<br>ありません</div>':play(s)+`<span class="dur">${fmt(len(s))}</span>`}</div>
+ <div class="pc-mt"><b>ショート</b>${pill(s)}<span class="pc-sub">${sub(s)}</span>${o?'<button class="pc-link" data-act="close">閉じる</button>':btns(s)}</div>
+ ${o?`<div class="acc">${sec(1,'クリップを選ぶ',s.sel.length+'カット',()=>`<p class="lead">押した順につなぎます。</p>${clipGrid(s)}<div style="margin-top:10px">${selStrip(s)}</div><div class="go"><button class="pc-main" data-act="next"${s.sel.length?'':' disabled'}>次へ</button></div>`)}
+ ${sec(2,'テンプレを選ぶ',TPLS[s.tpl][0],()=>`${tplGrid(s,3)}<div class="go"><button class="pc-main" data-act="next">次へ</button></div>`)}
+ ${sec(3,'プレビュー',fmt(len(s)),()=>`<div class="pv3">${play(s)}<div><p class="lead">左はカードのサムネと同じものが流れています。気になる所は①②を押して直せます。</p><div class="go"><button class="pc-main" data-act="next">これで投稿へ</button></div></div></div>`)}
+ ${sec(4,'投稿',s.step===4?'':'21:00 予約',()=>postForm(s))}</div>`:''}</div>`},
+flow:()=>''};
+</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ショート案5 おまかせ3本から選ぶ | だんどりー</title><link rel="icon" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base.css"><style>.c5{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.c5.todo{outline:2px solid #E60012;border-color:transparent}
+.c5 .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.c5 .hd b{font-size:16px}.c5 .hd .pc-sub{flex-basis:100%}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.dr{display:flex;flex-direction:column;gap:6px;position:relative}
+.dr .sp{border-radius:10px}.dr .nm{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800}.dr .nm span{color:var(--sub);font-weight:500;font-family:ui-monospace,monospace}
+.dr .pc-main{min-height:38px;font-size:13.5px;margin:0}
+.dr.pick .sp{outline:3px solid #141414;outline-offset:2px}.dr.off{opacity:.35}
+.one{display:grid;grid-template-columns:96px 1fr;gap:12px;margin-top:12px}
+.redo{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:8px}</style></head><body><div id="app"></div><script src="../short.js"></script><script>
+let AUTO=DEF.slice(),R5=0;PLAN={n:5,name:"おまかせ3本から選ぶ",act:{pick:b=>{S.tpl=b.dataset.k;S.sel=AUTO.slice();S.st='todo'},reroll:()=>{AUTO=CLIPS.map(c=>c.id).sort(()=>Math.random()-.5).slice(0,7);R5=(R5+1)%5},
+ make:()=>{S.open=true;S.step=1;if(!S.sel.length)S.sel=AUTO.slice()}},
+card:s=>{const K=Object.keys(TPLS),T=s.st==='none'?[0,1,2].map(i=>K[(R5+i)%5]):null;
+ const head=`<div class="hd"><b>ショート</b>${pill(s)}<span class="pc-sub">${s.st==='none'?'ツアーの素材から、おまかせで3本つくりました。気に入った1本を選ぶと投稿待ちになります。':sub(s)}</span></div>`;
+ if(T)return `<div class="c5 todo">${head}<div class="three">${T.map(k=>`<div class="dr"><div class="sp" data-play="${k}|${AUTO.join(',')}"></div><div class="nm">${TPLS[k][0]}<span>${fmt(len({sel:AUTO,tpl:k}))}</span></div><button class="pc-main ghost" data-act="pick" data-k="${k}">これにする</button></div>`).join('')}</div>
+  <div class="redo"><button class="pc-link" data-act="make">カットを選び直す</button><button class="pc-link" data-act="reroll">別の3本を作る</button></div></div>`;
+ return `<div class="c5${s.st==='done'?'':' todo'}">${head}<div class="one"><div class="pc-th">${play(s)}<span class="dur">${fmt(len(s))}</span></div><div class="pc-mt">${btns(s)}</div></div></div>`},
+flow:s=>{const three=['beat','film','title','split','zoom'].filter(k=>k!==s.tpl).slice(0,2);three.unshift(s.tpl);
+ const body=[()=>`<p class="lead">おまかせで ${AUTO.length} カット選んであります。外したい・足したいカットを押してください。</p>${clipGrid(s)}`,
+ ()=>`<p class="lead">選んだカットで3本並べました。下のテンプレ名で入れ替えられます。</p><div class="three">${three.map(k=>`<div class="dr${s.tpl===k?' pick':''}"><div class="sp" data-play="${k}|${s.sel.join(',')}"></div><div class="nm">${TPLS[k][0]}<span>${fmt(len({sel:s.sel,tpl:k}))}</span></div><button class="pc-main${s.tpl===k?'':' ghost'}" data-tpl="${k}">${s.tpl===k?'選択中':'これにする'}</button></div>`).join('')}</div>
+   <p class="lead">ほかのテンプレ: ${Object.keys(TPLS).filter(k=>!three.includes(k)).map(k=>`<button class="pc-link" data-tpl="${k}">${TPLS[k][0]}</button>`).join('　')}</p>`,
+ ()=>`<div style="width:220px;margin:0 auto">${play(s)}</div>`,()=>postForm(s)][s.step-1]();
+ return `<div class="pc-sheet on"><div data-keep><div class="pc-sh-h"><b>ショートを作る</b><button class="x" data-act="close" aria-label="閉じる">×</button></div>${stepper(s)}${body}
+ ${s.step<4?`<div class="btns" style="margin-top:14px"><button class="pc-main" data-act="next"${s.sel.length?'':' disabled'}>次へ</button></div>`:''}</div></div>`}};
+</script></body></html>

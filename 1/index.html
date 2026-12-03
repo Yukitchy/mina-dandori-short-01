@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ショート案1 いつものカードのまま | だんどりー</title><link rel="icon" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base.css"><style>.sheet4 .sp.big{width:220px;margin:0 auto}
+.nav{display:flex;gap:14px;align-items:center;margin-top:14px}.nav .pc-main{flex:1;margin:0}
+@media(max-width:600px){.tpls{grid-template-columns:repeat(3,1fr)!important}}</style></head><body><div id="app"></div><script src="../short.js"></script><script>
+PLAN={n:1,name:"いつものカードのまま",card:s=>`<div class="pc-card${s.st==='done'?'':' todo'}"><div class="pc-th">${s.st==='none'?'<div class="pc-empty pc-9x16">まだ<br>ありません</div>':play(s)+`<span class="dur">${fmt(len(s))}</span>`}</div>
+ <div class="pc-mt"><b>ショート</b>${pill(s)}<span class="pc-sub">${sub(s)}</span>${btns(s)}</div></div>`,
+flow:s=>{const body=[
+ ()=>`<p class="lead">使うカットを押した順につなぎます。順番は下の◀▶で入れ替えます。</p>${clipGrid(s)}<p class="lead" style="margin:12px 0 4px">つなぐ順（${s.sel.length}カット・${fmt(len(s))}）</p>${selStrip(s)}`,
+ ()=>`<p class="lead">見た目のテンプレートを1つ選びます（仮の5種）。</p>${tplGrid(s,3)}`,
+ ()=>`${play(s,'big')}<p class="lead" style="text-align:center;margin-top:10px">${TPLS[s.tpl][0]} ・ ${s.sel.length}カット ・ ${fmt(len(s))}</p>`,
+ ()=>postForm(s)][s.step-1]();
+ const nx=['テンプレを選ぶ','プレビューを見る','投稿の設定へ'][s.step-1];
+ return `<div class="pc-sheet on sheet4"><div data-keep><div class="pc-sh-h"><b>${S.st==='none'?'ショートを作る':'ショートを作り直す'}</b><button class="x" data-act="close" aria-label="閉じる">×</button></div>
+ ${stepper(s)}${body}${s.step<4?`<div class="nav">${s.step>1?'<button class="pc-link" data-act="back">戻る</button>':''}<button class="pc-main" data-act="next"${s.sel.length?'':' disabled'}>次へ：${nx}</button></div>`:''}</div></div>`}};
+</script></body></html>

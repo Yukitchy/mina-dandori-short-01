@@ -1,0 +1,104 @@
+/* だんどりー ゲスト詳細の右カラムを再現する土台。pc-* は server.py 1293-1337 の写し（本実装はそのまま使える） */
+:root{--ink:#0a0a0a;--sub:#6b6b6b;--line:#e5e5e5;--bg:#f7f7f8;--accent:#E60012}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif}
+button{font:inherit;color:inherit}
+/* 見比べ用の帯（本実装には入らない） */
+.dev{position:sticky;top:0;z-index:400;background:#151413;color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px;font-size:13px}
+.dev a{color:#fff}.dev b{font-size:14px;margin-right:6px}.dev .fill{flex:1}
+.dev .g{display:flex;border:1px solid #555;border-radius:8px;overflow:hidden}
+.dev .g button{background:none;border:0;color:#bbb;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:700}
+.dev .g button.on{background:#fff;color:#151413}
+/* ページ骨格 */
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;font-weight:800;display:flex;gap:12px;align-items:baseline}
+.top small{color:var(--sub);font-weight:500}
+.app{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 560px;gap:28px;align-items:start}
+body.phone .app{max-width:390px;grid-template-columns:1fr;padding:14px}
+.lt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.lt h1{font-size:22px;margin:0 0 4px}.lt p{margin:0 0 14px;color:var(--sub);font-size:13px}
+.row{display:grid;grid-template-columns:110px 1fr;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.row span{color:var(--sub)}
+.rt h2{font-size:15px;margin:0;color:var(--sub);font-weight:700}
+@media(max-width:960px){.app{grid-template-columns:1fr;padding:14px}}
+/* ---- dandori の写し ---- */
+.pc-cards{display:grid;gap:12px;margin-top:10px;max-width:560px}
+.pc-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:96px 1fr;gap:12px}
+.pc-card.todo{outline:2px solid #E60012;border-color:transparent}
+.pc-th{width:96px;border-radius:8px;overflow:hidden;position:relative}
+.pc-th img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pc-th img.pc-9x16,.pc-empty.pc-9x16{aspect-ratio:9/16}
+.pc-empty{background:#f1f1ef;color:#6b6b6b;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;aspect-ratio:4/5;border-radius:8px}
+.pc-mt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pc-mt b{font-size:16px}
+.pc-sub{font-size:12.5px;color:#6b6b6b;overflow-wrap:anywhere}
+.pc-pill{align-self:flex-start;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}
+.pc-pill.done{color:#1f8a4c;background:#e8f4ec}.pc-pill.todo{color:#E60012;background:#fdecec}.pc-pill.none{color:#8a8a8a;background:#efefed}.pc-pill.sched{color:#7a4b00;background:#fff3d6}
+.pc-pill.making{color:#141414;background:#efefed}
+.pc-pill.making::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#141414;margin-right:6px;vertical-align:1px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.pc-main{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#E60012;color:#fff;text-decoration:none;margin-top:auto;padding:0 16px}
+.pc-main.ghost{background:#fff;color:#141414;border:1.5px solid #141414}
+.pc-main:disabled{opacity:.45;cursor:default}
+.pc-link{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:#141414;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;align-self:flex-start}
+.pc-sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:300}
+.pc-sheet.on{display:flex}
+.pc-sheet>div{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px 26px;max-height:88vh;overflow:auto}
+.pc-sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px}
+/* ---- ショート用に足した部品（ここから下が新規） ---- */
+.dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.72);color:#fff;font:700 11px/1 ui-monospace,Menlo,monospace;padding:3px 5px;border-radius:4px}
+.bar{height:6px;background:#efefed;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#141414;border-radius:99px;transition:width .3s}
+.btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:auto}.btns .pc-main{flex:1;margin:0}
+.x{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
+/* 手順 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;font-size:12px;font-weight:700;color:#8a8a8a;border-top:3px solid #efefed;padding-top:6px;cursor:pointer}
+.steps li::before{content:counter(s) " "}
+.steps li.on{color:#141414;border-color:#141414}.steps li.ok{color:#141414;border-color:#8a8a8a}
+.lead{font-size:13px;color:var(--sub);margin:0 0 10px}
+/* クリップ */
+.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.clip{position:relative;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:pointer;background:#eee;aspect-ratio:3/4}
+.clip img{width:100%;height:100%;object-fit:cover;display:block}
+.clip .dur{bottom:4px;right:4px}
+.clip .n{position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);color:#fff;font:800 12px/20px system-ui;text-align:center}
+.clip.on{outline:3px solid #141414;outline-offset:-3px}.clip.on .n{background:#E60012;border-color:#E60012}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+.sc{flex:none;width:64px;text-align:center;font-size:11px;color:var(--sub)}
+.sc img{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;display:block}
+.sc .mv{display:flex;justify-content:space-between;margin-top:3px}
+.sc .mv button{border:1px solid var(--line);background:#fff;border-radius:6px;width:20px;height:22px;padding:0;cursor:pointer;font-size:11px}
+/* テンプレ */
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tpl{border:2px solid var(--line);border-radius:12px;padding:6px;background:#fff;cursor:pointer;text-align:left}
+.tpl.on{border-color:#141414}
+.tpl b{display:block;font-size:12.5px;margin-top:6px}.tpl small{display:block;font-size:11px;color:var(--sub);line-height:1.4}
+/* 投稿 */
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px;font-size:13px;margin:10px 0 14px}.kv span{color:var(--sub)}
+
+/* ---- モンタージュ再生器（テンプレ5種の仮見た目） ---- */
+.sp{position:relative;overflow:hidden;background:#111;aspect-ratio:9/16;border-radius:8px;color:#fff;isolation:isolate}
+.sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.sp img.on{opacity:1}
+.sp .sp-x,.sp .sp-t,.sp .sp-d{position:absolute;pointer-events:none}
+.sp .sp-t,.sp .sp-d{display:none}
+/* ビート切り: 白フラッシュ＋少し寄る */
+.sp-beat img.on{animation:punch .5s ease-out}
+.sp-beat .sp-x{inset:0;background:#fff;opacity:0}.sp-beat .sp-x.go{animation:flash .22s ease-out}
+@keyframes punch{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+/* フィルム: 黒帯・粒子・日付 */
+.sp-film img{transition:opacity .35s;filter:sepia(.28) contrast(1.05) saturate(.9)}
+.sp-film .sp-x{inset:0;background:linear-gradient(#000 0 11%,transparent 11% 89%,#000 89%),repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.06) 0 1px,transparent 1px 3px)}
+.sp-film .sp-d{display:block;right:8%;bottom:16%;font:700 clamp(7px,2.6cqw,14px)/1 ui-monospace,Menlo,monospace;color:#ff9b3d;text-shadow:0 0 4px rgba(255,120,0,.6)}
+/* 大見出し: 場所名を画面いっぱいに */
+.sp-title img.on{filter:brightness(.75)}
+.sp-title .sp-t{display:block;left:6%;right:6%;bottom:8%;font:900 clamp(12px,16cqw,64px)/.86 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+/* 2分割: 上下に2枚 */
+.sp-split img{height:50%;transition:opacity .2s}
+.sp-split img.on{top:0}.sp-split img.on2{opacity:1;top:50%}
+.sp-split .sp-x{left:0;right:0;top:calc(50% - 2px);height:4px;background:#fff;z-index:2}
+/* ゆっくりズーム */
+.sp-zoom img{transition:opacity .8s}.sp-zoom img.on{animation:kb 2.4s linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.14)}}
+.sp{container-type:inline-size}
+@media(max-width:600px){.dev{position:static}}
